@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Underground Performance</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#050505;color:white}
+h1,h2{color:#00ff88}
+nav{position:fixed;width:100%;background:#000;padding:10px;text-align:center}
+nav a{color:#00ff88;margin:10px;text-decoration:none}
+section{padding:80px 20px;max-width:900px;margin:auto}
+.card{background:#111;padding:20px;margin:10px 0;border-left:3px solid #00ff88}
+input,select,button{padding:10px;margin:5px;width:100%;background:#111;color:white;border:1px solid #00ff88}
+button:hover{background:#00ff88;color:black}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#login">Login</a>
+<a href="#termine">Termine</a>
+<a href="#events">Events</a>
+</nav>
+
+<section id="login">
+<h2>🔐 Crew Login</h2>
+<div class="card">
+<input type="text" id="user" placeholder="Benutzername">
+<input type="password" id="pass" placeholder="Passwort">
+<button onclick="login()">Login</button>
+<p id="loginStatus"></p>
+</div>
+</section>
+
+<section id="termine" class="hidden">
+<h2>📅 Termin buchen</h2>
+<div class="card">
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="fahrzeug" placeholder="Fahrzeug">
+<select id="service">
+<option value="Tuning">Tuning</option>
+<option value="Umbau">Umbau</option>
+<option value="Spezialauftrag">Spezialauftrag</option>
+</select>
+<input type="date" id="datum">
+<button onclick="saveTermin()">Termin speichern</button>
+</div>
+
+<div class="card">
+<h3>Gespeicherte Termine</h3>
+<ul id="terminListe"></ul>
+</div>
+</section>
+
+<section id="events">
+<h2>🚗 Events</h2>
+<div class="card">
+<strong>Car Meet Night</strong><br>
+Freitag 20:00 Uhr<br>
+Treffpunkt: Underground Base
+</div>
+<div class="card">
+<strong>Street Race Event</strong><br>
+Samstag 22:00 Uhr<br>
+Nur für ausgewählte Fahrer
+</div>
+</section>
+
+<script>
+// LOGIN (einfach gehalten)
+function login(){
+  const user = document.getElementById('user').value;
+  const pass = document.getElementById('pass').value;
+
+  if(user === "admin" && pass === "1234"){
+    document.getElementById('loginStatus').innerText = "Login erfolgreich";
+    document.getElementById('termine').classList.remove('hidden');
+  } else {
+    document.getElementById('loginStatus').innerText = "Falsche Daten";
+  }
+}
+
+// TERMIN SPEICHERN (LocalStorage)
+function saveTermin(){
+  const name = document.getElementById('name').value;
+  const fahrzeug = document.getElementById('fahrzeug').value;
+  const service = document.getElementById('service').value;
+  const datum = document.getElementById('datum').value;
+
+  const termin = `${datum} - ${name} (${fahrzeug}) [${service}]`;
+
+  let termine = JSON.parse(localStorage.getItem('termine')) || [];
+  termine.push(termin);
+  localStorage.setItem('termine', JSON.stringify(termine));
+
+  loadTermine();
+}
+
+function loadTermine(){
+  const liste = document.getElementById('terminListe');
+  liste.innerHTML = "";
+
+  let termine = JSON.parse(localStorage.getItem('termine')) || [];
+
+  termine.forEach(t => {
+    let li = document.createElement('li');
+    li.innerText = t;
+    liste.appendChild(li);
+  });
+}
+
+loadTermine();
+</script>
+
+</body>
+</html>
